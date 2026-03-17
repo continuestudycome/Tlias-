@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lzq.tilaswebbackend.mapper.ReportMapper">
+
+    <select id="empGenderData" resultType="com.lzq.tilaswebbackend.vo.NameValueVo">
+        select case e.gender
+                   when 1 then '男性员工'
+                   when 2 then '女性员工'
+                   else '未知'
+                   end as name,
+               count(1) as value
+        from emp e
+        group by e.gender
+        order by e.gender
+    </select>
+
+    <select id="empJobData" resultType="com.lzq.tilaswebbackend.vo.NameValueVo">
+        select cast(e.job as char) as name,
+               count(1) as value
+        from emp e
+        where e.job is not null
+        group by e.job
+        order by e.job
+    </select>
+
+    <select id="studentDegreeData" resultType="com.lzq.tilaswebbackend.vo.NameValueVo">
+        select cast(s.degree as char) as name,
+               count(1) as value
+        from student s
+        where s.degree is not null
+        group by s.degree
+        order by s.degree
+    </select>
+
+    <select id="studentCountByClazz" resultType="com.lzq.tilaswebbackend.vo.NameValueVo">
+        select ifnull(c.name, '未分配') as name,
+               count(1) as value
+        from student s
+                 left join clazz c on s.clazz_id = c.id
+        group by c.name
+        order by value desc
+    </select>
+</mapper>
+

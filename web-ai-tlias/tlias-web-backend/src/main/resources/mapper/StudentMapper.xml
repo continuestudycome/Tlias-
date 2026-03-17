@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lzq.tilaswebbackend.mapper.StudentMapper">
+
+    <sql id="StudentWhere">
+        <where>
+            <if test="q.name != null and q.name != ''">
+                and s.name like concat('%', #{q.name}, '%')
+            </if>
+            <if test="q.degree != null">
+                and s.degree = #{q.degree}
+            </if>
+            <if test="q.clazzId != null">
+                and s.clazz_id = #{q.clazzId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="count" resultType="long">
+        select count(1)
+        from student s
+        <include refid="StudentWhere"/>
+    </select>
+
+    <select id="page" resultType="com.lzq.tilaswebbackend.vo.StudentRowVo">
+        select s.id,
+               s.name,
+               s.no,
+               s.gender,
+               s.phone,
+               s.degree,
+               s.id_card,
+               s.is_college,
+               s.address,
+               s.graduation_date,
+               s.violation_count,
+               s.violation_score,
+               s.clazz_id,
+               c.name as clazz_name,
+               s.create_time,
+               s.update_time
+        from student s
+                 left join clazz c on s.clazz_id = c.id
+        <include refid="StudentWhere"/>
+        order by s.update_time desc
+        limit #{limit} offset #{offset}
+    </select>
+
+    <delete id="deleteByIds">
+        delete from student where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into student(name, no, gender, phone, degree, id_card, is_college, address, graduation_date,
+                            violation_count, violation_score, clazz_id, create_time, update_time)
+        values (#{name}, #{no}, #{gender}, #{phone}, #{degree}, #{idCard}, #{isCollege}, #{address}, #{graduationDate},
+                #{violationCount}, #{violationScore}, #{clazzId}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="getById" resultType="com.lzq.tilaswebbackend.domain.Student">
+        select id,
+               name,
+               no,
+               gender,
+               phone,
+               degree,
+               id_card,
+               is_college,
+               address,
+               graduation_date,
+               violation_count,
+               violation_score,
+               clazz_id,
+               create_time,
+               update_time
+        from student
+        where id = #{id}
+    </select>
+
+    <update id="update">
+        update student
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="no != null">no = #{no},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="degree != null">degree = #{degree},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="isCollege != null">is_college = #{isCollege},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="graduationDate != null">graduation_date = #{graduationDate},</if>
+            <if test="clazzId != null">clazz_id = #{clazzId},</if>
+            update_time = #{updateTime}
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="addViolation">
+        update student
+        set violation_count = violation_count + 1,
+            violation_score = violation_score + #{score},
+            update_time = now()
+        where id = #{id}
+    </update>
+
+    <!-- stats helpers -->
+    <select id="degreeStat" resultType="com.lzq.tilaswebbackend.vo.StudentRowVo">
+        select degree as degree,
+               count(1) as violationCount
+        from student
+        group by degree
+    </select>
+
+    <select id="countByClazz" resultType="com.lzq.tilaswebbackend.vo.StudentRowVo">
+        select clazz_id as clazzId,
+               count(1) as violationCount
+        from student
+        group by clazz_id
+    </select>
+</mapper>
+

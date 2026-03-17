@@ -2,8 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/tilas-web-backend/tilas-web-backend.iml" filepath="$PROJECT_DIR$/tilas-web-backend/tilas-web-backend.iml" />
-      <module fileurl="file://$PROJECT_DIR$/web-ai-tlias.iml" filepath="$PROJECT_DIR$/web-ai-tlias.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/web-ai-tlias.iml" filepath="$PROJECT_DIR$/.idea/web-ai-tlias.iml" />
     </modules>
   </component>
 </project>

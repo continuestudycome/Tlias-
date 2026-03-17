@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lzq.tilaswebbackend.mapper.ClazzMapper">
+
+    <sql id="ClazzWhere">
+        <where>
+            <if test="q.name != null and q.name != ''">
+                and c.name like concat('%', #{q.name}, '%')
+            </if>
+            <if test="q.begin != null">
+                and c.begin_date &gt;= #{q.begin}
+            </if>
+            <if test="q.end != null">
+                and c.end_date &lt;= #{q.end}
+            </if>
+        </where>
+    </sql>
+
+    <select id="count" resultType="long">
+        select count(1) from clazz c
+        <include refid="ClazzWhere"/>
+    </select>
+
+    <select id="page" resultType="com.lzq.tilaswebbackend.vo.ClazzRowVo">
+        select c.id,
+               c.name,
+               c.room,
+               c.begin_date,
+               c.end_date,
+               c.master_id,
+               e.name as master_name,
+               c.subject,
+               c.create_time,
+               c.update_time
+        from clazz c
+                 left join emp e on c.master_id = e.id
+        <include refid="ClazzWhere"/>
+        order by c.update_time desc
+        limit #{limit} offset #{offset}
+    </select>
+
+    <delete id="deleteById">
+        delete from clazz where id = #{id}
+    </delete>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into clazz(name, room, begin_date, end_date, master_id, subject, create_time, update_time)
+        values (#{name}, #{room}, #{beginDate}, #{endDate}, #{masterId}, #{subject}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="getById" resultType="com.lzq.tilaswebbackend.domain.Clazz">
+        select id, name, room, begin_date, end_date, master_id, subject, create_time, update_time
+        from clazz
+        where id = #{id}
+    </select>
+
+    <update id="update">
+        update clazz
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="room != null">room = #{room},</if>
+            <if test="beginDate != null">begin_date = #{beginDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="masterId != null">master_id = #{masterId},</if>
+            <if test="subject != null">subject = #{subject},</if>
+            update_time = #{updateTime}
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="listAll" resultType="com.lzq.tilaswebbackend.domain.Clazz">
+        select id, name, room, begin_date, end_date, master_id, subject, create_time, update_time
+        from clazz
+        order by update_time desc
+    </select>
+</mapper>
+
